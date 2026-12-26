@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block width %}narrow{% endblock %}{% block body %}
+<h1>{{ t("Ask for funding, and see what is already funded") }}</h1>
+<p>{{ t("One application, clear questions, and a public record that helps donors avoid paying twice for the same project.") }}</p>
+<div class="actions"><a class="btn" href="/apply">{{ t("Apply for funding") }}</a>
+{% if "registry" in enabled %}<a class="btn second" href="/registry">{{ t("See the registry") }}</a>{% endif %}</div>
+{% endblock %}

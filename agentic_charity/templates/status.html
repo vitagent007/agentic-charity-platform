@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block width %}narrow{% endblock %}{% block body %}
+{% if new %}<div class="note" role="status"><strong>{{ t("Application received.") }}</strong> {{ t("Save the address of this page. It is the only way back to your application.") }}</div>{% endif %}
+<h1>{{ app_.title }}</h1>
+<p class="muted">{{ app_.reference }} · {{ money(app_.amount) }}</p>
+<p>{% if app_.withdrawn_at %}<span class="tag">{{ t("Withdrawn") }}</span>
+{% elif app_.outcome == "fund" %}<span class="tag good">{{ t("Funding approved") }}</span>
+{% elif app_.outcome == "decline" %}<span class="tag">{{ t("Not funded") }}</span>
+{% elif app_.open_questions %}<span class="tag warn">{{ t("Your answers are needed") }}</span>
+{% else %}<span class="tag good">{{ t("Under review") }}</span>{% endif %}</p>
+<section class="card"><h2>{{ t("Questions") }}</h2>
+{% for c in app_.clarifications %}<div class="finding"><strong>{{ question_text(c) }}</strong>
+{% if c.answered_at %}<p class="pre">{{ c.answer }}</p>
+{% elif not app_.withdrawn_at and not app_.outcome %}<form method="post" action="/status/{{ token }}/answer">{{ m.csrf_field(csrf) }}<input type="hidden" name="clarification_id" value="{{ c.id }}">
+<label>{{ t("Your answer") }}<textarea name="text" required maxlength="5000"></textarea></label><div class="actions"><button>{{ t("Send answer") }}</button></div></form>{% endif %}</div>
+{% else %}<p class="muted">{{ t("No questions yet.") }}</p>{% endfor %}</section>
+{% if not app_.withdrawn_at and not app_.outcome %}<form method="post" action="/status/{{ token }}/withdraw">{{ m.csrf_field(csrf) }}<button class="second">{{ t("Withdraw application") }}</button></form>{% endif %}
+{% endblock %}

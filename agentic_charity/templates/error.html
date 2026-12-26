@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block width %}narrow{% endblock %}{% block body %}
+<h1>{{ t("Something went wrong") }}</h1><p>{{ t(message) }}</p><p><a href="{{ request.headers.get('referer') if (request.headers.get('referer') or '').startswith(request.base_url|string) else '/' }}">{{ t("Back") }}</a></p>
+{% endblock %}

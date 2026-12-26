@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}<h1>{{ t("System and current process side by side") }}</h1>
+<p>{{ t("The advice is frozen when the first decision is recorded, so it cannot be adjusted afterwards.") }}</p>
+{% if report.total %}<section class="card stats"><div><b>{{ report.agreed }} / {{ report.total }}</b>{{ t("same decision") }}</div><div><b>{{ report.only_existing }}</b>{{ t("funded only by the current process") }}</div><div><b>{{ report.only_system }}</b>{{ t("funded only by the system") }}</div><div><b>{{ report.missed }}</b>{{ t("funded with open critical findings") }}</div></section>
+<div class="card scroll"><table><thead><tr><th>{{ t("Project") }}</th><th>{{ t("System advice") }}</th><th>{{ t("Current process") }}</th><th>{{ t("Same") }}</th></tr></thead><tbody>
+{% for r in report.rows %}<tr><td><a href="/staff/applications/{{ r.app.id }}">{{ r.app.title }}</a></td><td>{{ m.action(r.advice.action, t) }}{% if r.advice.amount %}<div class="small">{{ money(r.advice.amount) }}</div>{% endif %}</td><td>{{ m.action(r.existing.outcome, t) }}{% if r.existing.amount %}<div class="small">{{ money(r.existing.amount) }}</div>{% endif %}</td><td>{{ t("yes") if r.agree else t("no") }}</td></tr>{% endfor %}</tbody></table></div>
+<a class="btn second" href="/staff/pilot.csv">{{ t("Download CSV") }}</a>
+{% else %}<p class="card">{{ t("Record decisions of your existing process on the application pages to fill this report.") }}</p>{% endif %}{% endblock %}

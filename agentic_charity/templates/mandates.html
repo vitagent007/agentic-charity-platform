@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>{{ t("Mandates") }}</h1>
+<p>{{ t("A mandate says where the money should go first and what it must never fund.") }}</p>
+{% if user.role == "approver" %}<a class="btn" href="/staff/mandates/new">{{ t("New mandate") }}</a>{% endif %}
+{% if rows %}<div class="card scroll"><table><thead><tr><th>{{ t("Name") }}</th><th class="num">{{ t("Budget") }}</th><th class="num">{{ t("Remaining") }}</th><th></th></tr></thead><tbody>
+{% for x, spent in rows %}<tr><td><a href="/staff/mandates/{{ x.id }}">{{ x.name }}</a></td><td class="num">{{ money(x.budget) }}</td><td class="num">{{ money(x.budget - spent) }}</td><td><span class="tag {{ 'good' if x.active }}">{{ t("Active") if x.active else t("Paused") }}</span></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="card">{{ t("No mandates yet. Create one to get recommendations.") }}</p>{% endif %}{% endblock %}

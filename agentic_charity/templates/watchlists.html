@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block width %}narrow{% endblock %}{% block body %}<h1>{{ t("Watchlists") }}</h1>
+<p>{{ t("Names of applicants and contacts are compared with these lists.") }}</p>
+{% if lists %}<div class="card scroll"><table><thead><tr><th>{{ t("List") }}</th><th class="num">{{ t("Entries") }}</th></tr></thead><tbody>{% for n, c in lists %}<tr><td>{{ n }}</td><td class="num">{{ c }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="note warn">{{ t("No lists loaded. Every application stays blocked until names can be screened.") }}</div>{% endif %}
+{% if user.role == "approver" %}<form class="card" method="post" enctype="multipart/form-data">{{ m.csrf_field(csrf) }}<h2>{{ t("Load a list") }}</h2>
+<p><label>{{ t("List name") }}<input name="list_name" required minlength="2"></label></p>
+<p><label>{{ t("CSV file") }}<small>{{ t("Columns: id, name, aliases separated by semicolons. A list with the same name is replaced.") }}</small><input type="file" name="file" accept=".csv,text/csv" required></label></p><button>{{ t("Load") }}</button></form>{% endif %}{% endblock %}

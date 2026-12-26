@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}
+<h1>{{ t("Applications") }}</h1>
+{% if "decisions" in enabled %}<p class="muted">{{ t("Mode: " + settings.mode) }}. {{ t("Decisions here do not commit money. They are compared with your current process.") if settings.mode == "shadow" else t("Approvals here publish a funding commitment.") }}</p>{% endif %}
+{% if rows %}<div class="card scroll"><table><thead><tr><th>{{ t("Project") }}</th><th class="num">{{ t("Amount") }}</th>{% if "assessment" in enabled %}<th>{{ t("Risk") }}</th>{% endif %}{% if "mandates" in enabled %}<th>{{ t("Advice") }}</th>{% endif %}{% if "decisions" in enabled %}<th>{{ t("Decision") }}</th>{% endif %}</tr></thead><tbody>
+{% for r in rows %}{% set d = r.decisions.platform if r.decisions else None %}<tr>
+<td><a href="/staff/applications/{{ r.app.id }}">{{ r.app.title }}</a><div class="small muted">{{ r.app.applicant_name }} · {{ country(r.app.country) }} · {{ t(r.app.sector) }}</div>
+{% if r.app.withdrawn_at %}<span class="tag">{{ t("Withdrawn") }}</span>{% elif r.app.open_questions %}<span class="small muted">{{ t("Waiting for an answer") }}: {{ r.app.open_questions }}</span>{% endif %}</td>
+<td class="num">{{ money(r.app.amount) }}</td>
+{% if "assessment" in enabled %}<td>{{ m.risk(r.risk, t) }}</td>{% endif %}
+{% if "mandates" in enabled %}<td>{% if not r.app.withdrawn_at %}{% set a = d.advice if d else r.recommendation %}{{ m.action(a.action, t) }}<div class="small muted">{{ a.mandate }}</div>{% endif %}</td>{% endif %}
+{% if "decisions" in enabled %}<td>{% if d %}{{ m.action(d.outcome, t) }}{% endif %}</td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="card">{{ t("No applications yet.") }}</p>{% endif %}{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% set a = view.app %}{% set base = "/staff/applications/" ~ a.id %}{% set can = user.role == "approver" and not a.withdrawn_at %}
+{% block title %}{{ a.title }}{% endblock %}{% block body %}
+<h1>{{ a.title }}</h1><p class="muted">{{ a.reference }} · {{ a.created_at.strftime("%Y-%m-%d") }}{% if a.withdrawn_at %} · <span class="tag">{{ t("Withdrawn") }}</span>{% endif %}</p>
+<div class="cols"><div>
+{% if view.recommendation and not view.decisions.platform and not a.withdrawn_at %}{% set r = view.recommendation %}
+<section class="card"><h2>{{ t("Recommendation") }}: {{ m.action(r.action, t) }}{% if r.amount %} {{ money(r.amount) }}{% endif %}</h2>
+{% if r.action == "clarify" and view.risk.blockers %}<p>{{ t("Resolve the critical findings, then the system can recommend funding.") }}</p>{% endif %}
+{% if r.options %}<div class="scroll"><table><thead><tr><th>{{ t("Mandate") }}</th><th class="num">{{ t("Score") }}</th><th>{{ t("Why") }}</th></tr></thead><tbody>
+{% for o in r.options %}<tr><td><a href="/staff/mandates/{{ o.mandate.id }}">{{ o.mandate.name }}</a></td><td class="num">{{ o.score }}</td><td class="small">{% if o.reasons %}{% for x in o.reasons %}{{ t("reason." + x) }}{{ ", " if not loop.last }}{% endfor %}{% else %}{% for k, v in o.points.items() %}{{ t(k) }} {{ v }}{{ " + " if not loop.last }}{% endfor %}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p>{{ t("No mandate fits this application.") }}</p>{% endif %}</section>{% endif %}
+{% if view.risk %}<section class="card"><h2>{{ t("Risk review") }}: {{ m.risk(view.risk, t) }}</h2>
+{% for f in view.risk.findings %}<div class="finding{{ ' done' if f.resolution }}"><span class="tag {{ '' if f.resolution else {'critical':'bad','high':'bad','medium':'warn','low':''}[f.severity] }}">{{ t(f.severity) }}</span> {{ finding_text(f) }}
+{% if f.params.url %}<a href="{{ f.params.url }}" rel="noreferrer">↗</a>{% endif %}
+{% if f.resolution %}<div class="small">{{ t("Resolved by") }} {{ f.resolution.by }}: {{ f.resolution.note }}</div>
+{% else %}{% if f.ask %}<div class="small muted">{{ t("Question sent to the applicant") }}</div>{% endif %}
+{% if not view.decisions or not view.decisions.platform %}<form class="inline" method="post" action="{{ base }}/resolve">{{ m.csrf_field(csrf) }}<input type="hidden" name="key" value="{{ f.key }}"><input name="note" placeholder="{{ t('Why is this resolved?') }}" aria-label="{{ t('Why is this resolved?') }}" required minlength="3"><button class="second">{{ t("Resolve") }}</button></form>{% endif %}{% endif %}</div>
+{% else %}<p>{{ t("No findings.") }}</p>{% endfor %}
+<form class="actions" method="post" action="{{ base }}/assess">{{ m.csrf_field(csrf) }}<button class="second">{{ t("Check again") }}</button>{% if view.risk.at %}<span class="small muted">{{ t("Checked") }} {{ view.risk.at.strftime("%Y-%m-%d %H:%M") }} UTC</span>{% endif %}</form></section>{% endif %}
+<section class="card"><h2>{{ t("Questions") }}</h2>
+{% for c in a.clarifications %}<div class="finding"><strong>{{ question_text(c) }}</strong><p class="pre">{% if c.answered_at %}{{ c.answer }}{% else %}<span class="muted">{{ t("Waiting for an answer") }}</span>{% endif %}</p></div>{% endfor %}
+<form method="post" action="{{ base }}/ask">{{ m.csrf_field(csrf) }}<label>{{ t("Ask a question") }}<textarea name="question" required minlength="5" maxlength="2000" rows="2"></textarea></label><div class="actions"><button class="second">{{ t("Send question") }}</button></div></form></section>
+</div><div>
+<section class="card"><h2>{{ t("Request") }}</h2><p class="pre">{{ a.summary }}</p><dl>
+<dt>{{ t("Amount") }}</dt><dd><strong>{{ money(a.amount) }}</strong></dd>
+{% for k, v in a.budget.items() %}{% if v %}<dt>{{ t(k) }}</dt><dd>{{ money(v) }}</dd>{% endif %}{% endfor %}
+<dt>{{ t("People") }}</dt><dd>{{ "{:,}".format(a.beneficiaries).replace(",", " ") }}</dd><dt>{{ t("Cost per person") }}</dt><dd>{{ "%.2f"|format(a.amount / a.beneficiaries) }} {{ settings.currency }}</dd>
+<dt>{{ t("Sector") }}</dt><dd>{{ t(a.sector) }}</dd><dt>{{ t("Region") }}</dt><dd>{{ country(a.country) }}{{ ", " + a.region if a.region }}</dd>
+<dt>{{ t("Dates") }}</dt><dd>{{ a.start_date }} – {{ a.end_date }}</dd><dt>{{ t("Needed") }}</dt><dd>{{ t({3: "Within a month", 2: "Within three months", 1: "Later"}[a.urgency]) }}</dd></dl></section>
+<section class="card"><h2>{{ t("Applicant") }}</h2><dl>
+<dt>{{ t("Name") }}</dt><dd>{{ a.applicant_name }}</dd><dt>{{ t("Registration number") }}</dt><dd>{{ a.registration_number or t("not given") }}</dd>
+<dt>{{ t("Founded in") }}</dt><dd>{{ a.founded_year or t("not given") }}</dd><dt>{{ t("Annual budget") }}</dt><dd>{{ money(a.annual_budget) if a.annual_budget else t("not given") }}</dd>
+<dt>{{ t("Website") }}</dt><dd>{% if a.website %}<a href="{{ a.website }}" rel="noreferrer nofollow">{{ a.website }}</a>{% else %}{{ t("not given") }}{% endif %}</dd>
+<dt>{{ t("Contact") }}</dt><dd>{{ a.contact_name }}, {{ a.contact_email }}</dd><dt>{{ t("References") }}</dt><dd class="pre">{{ a.references or t("not given") }}</dd></dl></section>
+{% if "registry" in enabled %}<section class="card"><h2>{{ t("Public registry") }}</h2>
+{% if view.published %}<p><a href="/registry/{{ a.project_id }}">{{ t("Published in the registry") }}</a></p>
+{% else %}<p>{{ t("Not published") }}. {{ t("Publication cannot be undone. Read the description for names and addresses first.") }}</p>{% if can %}<form method="post" action="{{ base }}/publish">{{ m.csrf_field(csrf) }}<button class="second">{{ t("Publish project") }}</button></form>{% endif %}{% endif %}</section>{% endif %}
+{% if view.decisions %}<div id="decision"></div>{% for process, heading in [("platform", "Decision on this platform"), ("existing", "Decision of the existing process")] %}{% set d = view.decisions[process] %}
+{% if d or process == "platform" or view.mode == "shadow" %}<section class="card"><h2>{{ t(heading) }}</h2>
+{% if d %}<p>{{ m.action(d.outcome, t) }}{% if d.amount %} <strong>{{ money(d.amount) }}</strong>{% endif %}</p>{% if d.reason %}<p class="pre">{{ d.reason }}</p>{% endif %}<p class="small muted">{{ d.by }}, {{ d.at.strftime("%Y-%m-%d %H:%M") }} UTC</p>
+{% elif can %}<form method="post" action="{{ base }}/decide">{{ m.csrf_field(csrf) }}<input type="hidden" name="process" value="{{ process }}">
+{% if process == "existing" %}<p class="hint">{{ t("Record what your organization actually decided.") }} {{ t("This is final and visible to the applicant.") }}</p>{% elif view.mode == "live" %}<p class="hint">{{ t("This is final and visible to the applicant.") }}</p>{% endif %}
+{% if process == "platform" %}<p><label>{{ t("Mandate") }}<select name="mandate_id">{% for x in view.mandates %}<option value="{{ x.id }}"{{ ' selected' if x.id == view.recommendation.mandate_id }}>{{ x.name }}</option>{% endfor %}</select></label></p>{% endif %}
+<p><label>{{ t("Amount") }}, {{ settings.currency }}<input name="amount" inputmode="numeric" value="{{ (view.recommendation.amount if process == 'platform' else 0) or a.amount }}"></label></p>
+<p><label>{{ t("Reason") }}{% if process == "platform" %}<small>{{ t("Required when you go against the recommendation") }}</small>{% endif %}<textarea name="reason" rows="2" maxlength="3000"></textarea></label></p>
+{% if process == "existing" and "registry" in enabled %}<label class="check"><input type="checkbox" name="publish" value="true"><span>{{ t("Publish this commitment in the registry") }}</span></label>{% endif %}
+<div class="actions"><button name="outcome" value="fund">{{ t("Fund") }}</button><button class="second" name="outcome" value="decline">{{ t("Decline") }}</button></div></form>
+{% elif not a.withdrawn_at %}<p class="muted">{{ t("Only an approver can decide.") }}</p>{% endif %}</section>{% endif %}{% endfor %}{% endif %}
+<section class="card"><details><summary>{{ t("History") }}</summary>{% for e in events %}<div class="small">{{ e.at.strftime("%Y-%m-%d %H:%M") }} · {{ e.actor }} · {{ e.action }}</div>{% endfor %}</details></section>
+</div></div>{% endblock %}

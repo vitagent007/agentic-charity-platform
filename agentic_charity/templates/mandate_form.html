@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block width %}narrow{% endblock %}
+{% macro num(name, label, default="", hint="") %}<label>{{ t(label) }}{% if hint %}<small>{{ t(hint) }}</small>{% endif %}<input type="number" min="0" name="{{ name }}" value="{{ values.get(name, default) }}"></label>{% endmacro %}
+{% block body %}<h1>{{ t("New mandate") }}</h1>
+{% if error %}<div class="note bad" role="alert">{{ t("Check the values: ") }}{{ t({"name": "Name", "amounts": "Budget", "countries": "Countries", "sectors": "Sector priorities", "weights": "What matters most in the ranking"}[error]) }}</div>{% endif %}
+<form method="post">{{ m.csrf_field(csrf) }}<section class="card"><div class="grid">
+<label class="wide">{{ t("Name") }}<input name="name" value="{{ values.get('name', '') }}" required minlength="3"></label>
+<label class="wide">{{ t("Purpose") }}<textarea name="purpose" rows="2">{{ values.get("purpose", "") }}</textarea></label>
+{{ num("budget", "Budget") }}{{ num("min_amount", "Smallest grant", 0) }}{{ num("max_amount", "Largest grant") }}{{ num("max_risk", "Highest risk accepted", 50) }}
+<label class="wide">{{ t("Countries") }}<small>{{ t("Codes with priority 1 to 3, such as SY:3, TR:2. Empty means any country.") }}</small><input name="countries" value="{{ values.get('countries', '') }}"></label>
+<label class="check"><input type="checkbox" name="organizations_only"{{ ' checked' if not values or values.get('organizations_only') }}><span>{{ t("Organizations only") }}</span></label>
+<label class="check"><input type="checkbox" name="allow_partial"{{ ' checked' if values.get('allow_partial') }}><span>{{ t("May fund part of a request") }}</span></label></div></section>
+<section class="card"><h2>{{ t("Sector priorities") }}</h2><div class="grid">{% for s in sectors %}<label>{{ t(s) }}<select name="sector_{{ s }}"><option value="0">{{ t("Not funded by this mandate") }}</option>{% for p in [1, 2, 3] %}<option value="{{ p }}"{{ ' selected' if values.get("sector_" + s) == p|string }}>{{ t("Priority") }} {{ p }}</option>{% endfor %}</select></label>{% endfor %}</div></section>
+<section class="card"><h2>{{ t("What matters most in the ranking") }}</h2><div class="grid">{% for k, v in weights.items() %}{{ num("weight_" + k, k, v) }}{% endfor %}</div></section>
+<button>{{ t("Create mandate") }}</button></form>{% endblock %}

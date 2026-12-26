@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% set x = plan.mandate %}{% block body %}
+<h1>{{ x.name }}</h1><p>{{ x.purpose }}</p>
+<section class="card"><dl><dt>{{ t("Budget") }}</dt><dd>{{ money(x.budget) }}</dd><dt>{{ t("Remaining") }}</dt><dd><strong>{{ money(plan.remaining) }}</strong></dd>
+<dt>{{ t("Smallest grant") }}</dt><dd>{{ money(x.min_amount) }}</dd><dt>{{ t("Largest grant") }}</dt><dd>{{ money(x.max_amount) }}</dd><dt>{{ t("Highest risk accepted") }}</dt><dd>{{ x.max_risk }}</dd>
+<dt>{{ t("Sector priorities") }}</dt><dd>{% for k, v in x.sectors.items() %}{{ t(k) }} {{ v }}{{ ", " if not loop.last }}{% endfor %}</dd>
+{% if x.countries %}<dt>{{ t("Countries") }}</dt><dd>{% for k, v in x.countries.items() %}{{ country(k) }} {{ v }}{{ ", " if not loop.last }}{% endfor %}</dd>{% endif %}</dl>
+{% if user.role == "approver" %}<form class="actions" method="post" action="/staff/mandates/{{ x.id }}/toggle">{{ m.csrf_field(csrf) }}<button class="second">{{ t("Pause") if x.active else t("Activate") }}</button></form>{% endif %}</section>
+<section class="card"><h2>{{ t("Funding plan") }}</h2><p class="muted">{{ t("Ranked by score. The system proposes amounts from the top while the budget lasts.") }}</p>
+{% if plan.ranked %}<div class="scroll"><table><thead><tr><th>{{ t("Project") }}</th><th class="num">{{ t("Score") }}</th><th class="num">{{ t("Request") }}</th><th class="num">{{ t("Proposed") }}</th></tr></thead><tbody>
+{% for r in plan.ranked %}<tr><td><a href="/staff/applications/{{ r.application.id }}">{{ r.application.title }}</a><div class="small muted">{% for k, v in r.points.items() %}{{ t(k) }} {{ v }}{{ " + " if not loop.last }}{% endfor %}</div></td><td class="num">{{ r.score }}</td><td class="num">{{ money(r.application.amount) }}</td><td class="num">{% if r.proposed %}<strong>{{ money(r.proposed) }}</strong>{% else %}{{ t("waitlist") }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p>{{ t("No application qualifies yet.") }}</p>{% endif %}</section>
+{% if plan.rest %}<section class="card"><h2>{{ t("Not in the plan") }}</h2><div class="scroll"><table><tbody>{% for r in plan.rest %}<tr><td><a href="/staff/applications/{{ r.application.id }}">{{ r.application.title }}</a></td><td class="small">{% for q in r.reasons %}{{ t("reason." + q) }}{{ ", " if not loop.last }}{% endfor %}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}{% endblock %}

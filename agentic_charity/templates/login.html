@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block width %}narrow{% endblock %}{% block body %}
+<h1>{{ t("Staff sign-in") }}</h1>
+{% if failed %}<div class="note bad" role="alert">{{ t("The username or password is wrong.") }}</div>{% endif %}
+<form method="post" class="card">{{ m.csrf_field(csrf) }}
+<p><label>{{ t("Username") }}<input name="username" autocomplete="username" required></label></p>
+<p><label>{{ t("Password") }}<input name="password" type="password" autocomplete="current-password" required></label></p>
+<button>{{ t("Sign in") }}</button></form>{% endblock %}

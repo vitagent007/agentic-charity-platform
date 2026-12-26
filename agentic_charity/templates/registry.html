@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}<h1>{{ t("Public registry") }}</h1>
+<p>{{ t("Projects published by") }} {{ settings.org_name }}. {{ t("Every entry is signed and linked to the previous one, so changes to history are visible.") }}</p>
+{% if projects %}<div class="card scroll"><table><thead><tr><th>{{ t("Project") }}</th><th class="num">{{ t("Request") }}</th><th>{{ t("Funded") }}</th></tr></thead><tbody>
+{% for p in projects %}<tr><td><a href="/registry/{{ p.id }}">{{ p.record.title }}</a><div class="small muted">{{ country(p.record.country) }}{{ ", " + p.record.region if p.record.region }} · {{ t(p.record.sector) }}</div></td><td class="num">{{ money(p.record.amount, p.record.currency) }}</td>
+<td>{% if p.withdrawn %}<span class="tag">{{ t("Withdrawn") }}</span>{% endif %}{% for c in p.commitments %}<span class="tag good">{{ c.funder }}: {{ money(c.amount, c.currency) }}</span>{% else %}{% if not p.withdrawn %}<span class="muted">{{ t("seeking funding") }}</span>{% endif %}{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="card">{{ t("No published projects yet.") }}</p>{% endif %}
+<p class="small"><a href="/registry/verify">{{ t("Check integrity") }}</a> · <a href="/registry/feed.json">{{ t("Signed data feed") }}</a></p>
+{% if external %}<p class="small muted">{{ t("Records from other registries used to find duplicates: ") }}{{ external }}</p>{% endif %}{% endblock %}

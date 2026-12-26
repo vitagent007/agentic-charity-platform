@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block width %}narrow{% endblock %}
+{% macro input(name, label, type="text", hint="", required=true, cls="", key=None) %}
+{% set bad = (key or name) in errors %}
+<label class="{{ cls }}{{ ' bad' if bad }}">{{ t(label) }}{% if hint %}<small>{{ t(hint) }}</small>{% endif %}
+<input name="{{ name }}" type="{{ type }}" value="{{ values.get(name, '') }}"{{ ' required' if required }}{% if type == 'number' %} min="0" step="1"{% endif %}{{ ' aria-invalid=true' if bad }}>
+{% if bad %}<span class="err">{{ t("Check this field") }}</span>{% endif %}</label>{% endmacro %}
+{% macro area(name, label, hint="", required=true) %}
+<label class="wide{{ ' bad' if name in errors }}">{{ t(label) }}{% if hint %}<small>{{ t(hint) }}</small>{% endif %}
+<textarea name="{{ name }}" rows="5"{{ ' required' if required }}>{{ values.get(name, '') }}</textarea>
+{% if name in errors %}<span class="err">{{ t("Check this field") }}</span>{% endif %}</label>{% endmacro %}
+{% block body %}
+<h1>{{ t("Apply for funding") }}</h1>
+<p>{{ t("It takes about 15 minutes. You will get a private link to follow the application and answer questions.") }}</p>
+{% if errors %}<div class="note bad" role="alert">{{ t("Some fields need attention. They are marked below.") }}</div>{% endif %}
+<form method="post">{{ m.csrf_field(csrf) }}
+<label class="fax" aria-hidden="true">Fax<input name="fax" tabindex="-1" autocomplete="off"></label>
+<section class="card"><h2>{{ t("Project") }}</h2><div class="grid">
+{{ input("title", "Project title", cls="wide") }}
+{{ area("summary", "What will you do, for whom and where?", "At least 50 characters. This text will be public, so leave out names, addresses and anything that could put people at risk.") }}
+<label>{{ t("Sector") }}<select name="sector" required><option value="">{{ t("Choose") }}</option>{% for s in sectors %}<option value="{{ s }}"{{ ' selected' if values.get('sector') == s }}>{{ t(s) }}</option>{% endfor %}</select></label>
+<label>{{ t("Country") }}<select name="country" required><option value="">{{ t("Choose") }}</option>{% for code, name in countries %}<option value="{{ code }}"{{ ' selected' if values.get('country') == code }}>{{ name }}</option>{% endfor %}</select></label>
+{{ input("region", "Region", hint="Governorate or province, not an exact address", required=false) }}
+{{ input("beneficiaries", "People reached", "number") }}
+<label>{{ t("When is the help needed?") }}<select name="urgency" required>{% for v, l in [("3", "Within a month"), ("2", "Within three months"), ("1", "Later")] %}<option value="{{ v }}"{{ ' selected' if values.get('urgency') == v }}>{{ t(l) }}</option>{% endfor %}</select></label>
+{{ input("start_date", "Start date", "date") }}{{ input("end_date", "End date", "date") }}
+</div></section>
+<section class="card"><h2>{{ t("Budget") }}, {{ settings.currency }}</h2><div class="grid">
+{{ input("amount", "Amount requested", "number", cls="wide") }}
+{% for b in ["goods", "services", "logistics", "admin"] %}{{ input("budget_" + b, b, "number", required=false, key="budget." + b) }}{% endfor %}
+</div></section>
+<section class="card"><h2>{{ t("Applicant") }}</h2><div class="grid">
+<label>{{ t("Who is applying?") }}<select name="applicant_type"><option value="organization">{{ t("Organization") }}</option><option value="individual"{{ ' selected' if values.get('applicant_type') == 'individual' }}>{{ t("Private person") }}</option></select></label>
+{{ input("applicant_name", "Name of the organization or person") }}
+{{ input("registration_number", "Registration number", required=false) }}
+{{ input("founded_year", "Founded in", "number", required=false) }}
+{{ input("annual_budget", "Annual budget", "number", required=false) }}
+{{ input("website", "Website", required=false) }}
+{{ area("references", "References and past projects", required=false) }}
+{{ input("contact_name", "Contact name") }}{{ input("contact_email", "Email", "email") }}
+</div><p class="hint">{{ t("Contacts are never published.") }}</p></section>
+<section class="card"><h2>{{ t("Publication") }}</h2>
+<p><label class="check"><input type="checkbox" name="publish_consent" required{{ ' checked' if values.get('publish_consent') }}><span>{{ t("I agree that the project title, description, region, dates, number of people and amount may be published permanently.") }}</span></label></p>
+<label class="check"><input type="checkbox" name="name_public"{{ ' checked' if values.get('name_public') }}><span>{{ t("Also publish the organization's name and registration number. Leave this off if publicity could put people at risk.") }}</span></label></section>
+<button>{{ t("Send application") }}</button></form>{% endblock %}

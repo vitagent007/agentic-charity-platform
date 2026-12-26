@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ settings.org_name }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top"><div class="bar">
+<a class="org" href="{{ '/staff' if user else '/' }}">{{ settings.org_name }}</a>
+<nav>
+{% if user %}
+<a href="/staff">{{ t("Applications") }}</a>
+{% if "mandates" in enabled %}<a href="/staff/mandates">{{ t("Mandates") }}</a>{% endif %}
+{% if "decisions" in enabled %}<a href="/staff/pilot">{{ t("Pilot") }}</a>{% endif %}
+{% if "assessment" in enabled %}<a href="/staff/watchlists">{{ t("Watchlists") }}</a>{% endif %}
+{% else %}<a href="/apply">{{ t("Apply for funding") }}</a>{% endif %}
+{% if "registry" in enabled %}<a href="/registry">{{ t("Public registry") }}</a>{% endif %}
+{% if user %}<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">{{ t("Sign out") }}</button></form>
+{% else %}<a href="/login">{{ t("Staff sign-in") }}</a>{% endif %}
+</nav></div></header>
+<main class="{% block width %}{% endblock %}">{% block body %}{% endblock %}</main>
+<footer class="foot">{{ t("Runs on") }} {{ product_name }}, {{ product_descriptor }}</footer>
+</body></html>
