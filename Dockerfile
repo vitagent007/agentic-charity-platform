@@ -2,7 +2,7 @@ FROM python:3.13-slim
 WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./
 COPY agentic_charity ./agentic_charity
-RUN pip install --no-cache-dir ".[postgres,chain]" \
+RUN pip install --no-cache-dir ".[postgres,chain,claude]" \
  && useradd --create-home app && mkdir /data && chown app /data
 USER app
 VOLUME /data

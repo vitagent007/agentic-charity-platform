@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% set here = "/apply/chat/" ~ token if token else "/apply" %}
+{% block head %}<script src="/static/chat.js" defer></script>{% endblock %}
+{% block body %}
+<h1>{{ t("Apply for funding") }}</h1>
+{% if alert %}<div class="note bad" role="alert">{{ t(alert) }}</div>{% endif %}
+<div class="cols chatcols"><section class="card chat">
+<div class="log" id="log" role="log" tabindex="0" aria-label="{{ t('Conversation') }}">
+{% for x in messages %}<div class="msg {{ 'me' if x.role == 'user' else 'bot' }}" dir="auto">{{ x.text }}</div>
+{% endfor %}</div>
+{% if closed %}<p class="note warn">{{ t("This conversation has reached its limit.") }} <a href="/apply/form">{{ t("Please use the form") }}</a></p>
+{% else %}<form method="post" action="{{ here }}" id="say" data-wait="{{ t('Writing…') }}">{{ m.csrf_field(csrf) }}
+<label class="fax" aria-hidden="true">Fax<input name="fax" tabindex="-1" autocomplete="off"></label>
+{% if asking and asking.kind == "choice" %}<div class="actions">{% for code, label in asking.choices %}<button class="second" name="text" value="{{ label }}">{{ label }}</button>{% endfor %}</div>
+{% else %}<div class="say">
+{% if asking and asking.kind == "date" %}<input type="date" name="text" id="text" aria-label="{{ t('Your answer') }}" required autofocus>
+{% elif asking and asking.kind == "country" %}<input name="text" id="text" list="countries" autocomplete="off" aria-label="{{ t('Your answer') }}" required autofocus>
+<datalist id="countries">{% for code, name in countries %}<option value="{{ name }}">{% endfor %}</datalist>
+{% elif asking and asking.kind == "number" %}<input name="text" id="text" inputmode="numeric" autocomplete="off" aria-label="{{ t('Your answer') }}" required autofocus>
+{% else %}<textarea name="text" id="text" rows="2" maxlength="{{ max_text }}" dir="auto" aria-label="{{ t('Your answer') }}" required autofocus>{{ text }}</textarea>{% endif %}
+<button>{{ t("Send") }}</button></div>{% endif %}
+{% if asking and asking.optional and token %}<div class="actions"><button class="link" name="skip" value="1" formnovalidate>{{ t("Skip this question") }}</button></div>{% endif %}
+</form>{% endif %}
+<p class="hint">{% if settings.agent == "claude" %}{{ t("The assistant is an AI model, Claude, and can make mistakes. Your messages are sent to its provider, Anthropic.") }} {% endif %}{{ t("Staff who review applications can read this conversation.") }} <a href="/apply/form">{{ t("Use a form instead") }}</a></p>
+</section>
+<section class="card"><h2>{{ t("Your application") }}</h2>
+{% if recorded %}<p class="muted small">{{ done }} / {{ total }} {{ t("required answers") }}</p><progress max="{{ total }}" value="{{ done }}" aria-label="{{ t('required answers') }}"></progress>
+<form method="post" action="{{ here }}">{{ m.csrf_field(csrf) }}{% for f, value in recorded %}<div class="answer"><div><span class="muted small">{{ t(f.label) }}</span><div class="pre" dir="auto">{{ value }}</div></div>
+{% if not closed %}<button class="link small" name="change" value="{{ f.name }}" aria-label="{{ t('Change') }}: {{ t(f.label) }}">{{ t("Change") }}</button>{% endif %}</div>{% endfor %}</form>
+{% else %}<p class="muted">{{ t("Your answers will appear here. You can change them at any time.") }}</p>{% endif %}
+{% if ready %}<form method="post" action="{{ here }}/send" class="consent">{{ m.csrf_field(csrf) }}
+{% if budget_total != amount %}<p class="note warn">{{ t("The budget lines add up to") }} {{ money(budget_total) }}, {{ t("but you ask for") }} {{ money(amount) }}. {{ t("You can still send the application, but reviewers will ask about it.") }}</p>{% endif %}
+<p><label class="check"><input type="checkbox" name="publish_consent" required><span>{{ t("I agree that the project title, description, region, dates, number of people and amount may be published permanently.") }}</span></label></p>
+{% if organization %}<p><label class="check"><input type="checkbox" name="name_public"><span>{{ t("Also publish the organization's name and registration number. Leave this off if publicity could put people at risk.") }}</span></label></p>{% endif %}
+<button>{{ t("Send application") }}</button></form>{% endif %}
+{% if token %}<p class="hint">{{ t("To continue later, save the address of this page. It is private, and unsent applications are deleted after 30 days.") }}</p>
+<form method="post" action="{{ here }}/delete">{{ m.csrf_field(csrf) }}<button class="link small">{{ t("Delete and start again") }}</button></form>{% endif %}
+</section></div>{% endblock %}

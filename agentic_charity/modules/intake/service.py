@@ -85,8 +85,9 @@ def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def submit(ctx, db, data: ApplicationIn) -> tuple[Application, str]:
-    token = secrets.token_urlsafe(32)
+def submit(ctx, db, data: ApplicationIn, token: str | None = None) -> tuple[Application, str]:
+    """The chat passes its own token, so one private link works before and after sending."""
+    token = token or secrets.token_urlsafe(32)
     values = data.model_dump(exclude={"publish_consent", "budget"})
     application = Application(
         **values,

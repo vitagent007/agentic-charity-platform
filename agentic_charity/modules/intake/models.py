@@ -61,3 +61,20 @@ class Clarification(Base):
     asked_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
     answer: Mapped[str] = mapped_column(Text, default="")
     answered_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class Draft(Base):
+    """An application being written in the chat. It becomes an Application when the applicant sends it."""
+
+    __tablename__ = "application_drafts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now, index=True)
+    # Detects two messages sent at once, so that neither overwrites the other.
+    version: Mapped[int] = mapped_column(Integer)
+    answers: Mapped[dict] = mapped_column(JSON)
+    skipped: Mapped[list] = mapped_column(JSON)
+    asking: Mapped[str] = mapped_column(String(40), default="")
+    messages: Mapped[list] = mapped_column(JSON)
+    application_id: Mapped[int | None] = mapped_column(ForeignKey("applications.id"), index=True)
+    __mapper_args__ = {"version_id_col": version}

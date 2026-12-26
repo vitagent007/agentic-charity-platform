@@ -45,7 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["X-Frame-Options"] = "DENY"
         # Applicant links are secrets in the URL, so they must not leak through Referer or caches.
         response.headers["Referrer-Policy"] = "same-origin"
-        if request.url.path.startswith(("/status", "/staff")):
+        if request.url.path.startswith(("/status", "/staff", "/apply/chat")):
             response.headers["Cache-Control"] = "no-store"
         if request.url.path != "/api/docs":
             response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; form-action 'self'"

@@ -26,7 +26,7 @@ path for `AGENTIC_CHARITY_DATA_DIR` and the database), then run `uvicorn agentic
 
 | Module | What it does | Needs |
 | --- | --- | --- |
-| `intake` | Public form, `POST /api/v1/applications`, private status page, clarifying questions | |
+| `intake` | Application chat, form, `POST /api/v1/applications`, private status page, clarifying questions | |
 | `registry` | Signed public ledger, exchange with other instances, IATI import, duplicate search, blockchain anchor | intake |
 | `assessment` | Rule-based risk checks, watchlist screening, reviewer resolutions | intake |
 | `mandates` | Donor priorities and limits, ranking, funding plan | intake, assessment |
@@ -35,6 +35,21 @@ path for `AGENTIC_CHARITY_DATA_DIR` and the database), then run `uvicorn agentic
 Choose them with `AGENTIC_CHARITY_MODULES`. A module is a package in `agentic_charity/modules` that exposes `MODULE`
 (router, requirements, event handlers). To add a risk check, write one function and add it to `CHECKS` in
 `assessment/service.py`.
+
+## Application chat
+
+Applicants answer questions in a chat at `/apply`. They see what has been recorded, can change any answer, and can return
+through a private link. The classic form stays at `/apply/form`. `AGENTIC_CHARITY_AGENT` chooses who asks:
+
+- `guided` (default): fixed questions, one at a time, in English. No AI service, no cost, and no data leaves your server.
+- `claude`: an AI agent. Applicants write freely in any language; the agent fills in the fields, writes the public text in
+  English and asks for what is missing. Set `ANTHROPIC_API_KEY`. Outside Docker, also `pip install -e ".[claude]"`.
+  If the service fails or the daily limit is reached, the chat continues with the guided questions.
+
+With `claude`, applicants' messages, including contact details, are sent to Anthropic. The chat page says so, but check your
+data protection duties first. The agent has no tools: every value passes the same validation as the form, and only the
+applicant can give consent and send. Reviewers can read the conversation. Unsent chats are deleted after 30 days, when the next
+one starts.
 
 ## Rules the code enforces
 

@@ -23,7 +23,7 @@ def codes(site, app_id=1):
 def test_web_application_end_to_end(site):
     form = {k: str(v) for k, v in payload(registration_number="").items() if k not in ("budget", "name_public")}
     form |= {"budget_goods": "50 000", "budget_admin": "50000", "publish_consent": "on"}
-    response = site.post("/apply", page="/apply", **form)
+    response = site.post("/apply/form", page="/apply/form", **form)
     assert response.status_code == 303
     page = site.client.get(response.headers["location"])
     assert "Your answers are needed" in page.text and "registration number" in page.text
@@ -36,7 +36,7 @@ def test_web_application_end_to_end(site):
 
 
 def test_invalid_form_keeps_input_and_marks_fields(site):
-    response = site.post("/apply", page="/apply", title="Hey", summary="short", amount="abc")
+    response = site.post("/apply/form", page="/apply/form", title="Hey", summary="short", amount="abc")
     assert response.status_code == 422 and 'value="abc"' in response.text and "Check this field" in response.text
 
 
@@ -207,7 +207,7 @@ def test_every_page_renders(make_site):
         client = site.login("demo")
     finally:
         c.PASSWORD = old
-    for path in ["/", "/apply", "/registry", "/staff", "/staff/mandates", "/staff/mandates/new", "/staff/mandates/2",
+    for path in ["/", "/apply", "/apply/form", "/registry", "/staff", "/staff/mandates", "/staff/mandates/new", "/staff/mandates/2",
                  "/staff/pilot", "/staff/watchlists", *[f"/staff/applications/{i}" for i in range(1, 8)]]:
         assert client.get(path).status_code == 200, path
 

@@ -10,7 +10,7 @@
 {% if name in errors %}<span class="err">{{ t("Check this field") }}</span>{% endif %}</label>{% endmacro %}
 {% block body %}
 <h1>{{ t("Apply for funding") }}</h1>
-<p>{{ t("It takes about 15 minutes. You will get a private link to follow the application and answer questions.") }}</p>
+<p>{{ t("It takes about 15 minutes. You will get a private link to follow the application and answer questions.") }} <a href="/apply">{{ t("Apply in a chat instead") }}</a></p>
 {% if errors %}<div class="note bad" role="alert">{{ t("Some fields need attention. They are marked below.") }}</div>{% endif %}
 <form method="post">{{ m.csrf_field(csrf) }}
 <label class="fax" aria-hidden="true">Fax<input name="fax" tabindex="-1" autocomplete="off"></label>

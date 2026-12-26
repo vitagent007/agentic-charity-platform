@@ -53,3 +53,17 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 .fax{position:absolute;left:-9999px}
 details summary{cursor:pointer;color:var(--brand)}
 @media(max-width:800px){.cols{grid-template-columns:1fr}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}}
+.chat{display:flex;flex-direction:column}
+.log{display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:260px;max-height:58vh;padding:2px 4px 16px 2px}
+.log:focus-visible{outline:3px solid #7fc4ab;outline-offset:1px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot{align-self:flex-start;background:var(--brand-soft);border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+.msg.wait{color:var(--muted)}
+.say{display:flex;gap:10px;align-items:flex-end;border-top:1px solid var(--line);padding-top:14px}
+.say textarea{min-height:0}
+.chat .hint{margin:14px 0 0}
+progress{width:100%;height:8px;accent-color:var(--brand)}
+.answer{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.consent{border-top:1px solid var(--line);margin:8px 0 16px;padding-top:16px}
+button:disabled{opacity:.6;cursor:default}

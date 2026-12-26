@@ -45,5 +45,7 @@
 {% if process == "existing" and "registry" in enabled %}<label class="check"><input type="checkbox" name="publish" value="true"><span>{{ t("Publish this commitment in the registry") }}</span></label>{% endif %}
 <div class="actions"><button name="outcome" value="fund">{{ t("Fund") }}</button><button class="second" name="outcome" value="decline">{{ t("Decline") }}</button></div></form>
 {% elif not a.withdrawn_at %}<p class="muted">{{ t("Only an approver can decide.") }}</p>{% endif %}</section>{% endif %}{% endfor %}{% endif %}
+{% if conversation %}<section class="card"><details><summary>{{ t("Conversation with the applicant") }}</summary>
+{% for x in conversation %}<div class="finding small"><strong>{{ t("Assistant") if x.role == "assistant" else t("Applicant") }}</strong><div class="pre">{{ x.text }}</div></div>{% endfor %}</details></section>{% endif %}
 <section class="card"><details><summary>{{ t("History") }}</summary>{% for e in events %}<div class="small">{{ e.at.strftime("%Y-%m-%d %H:%M") }} · {{ e.actor }} · {{ e.action }}</div>{% endfor %}</details></section>
 </div></div>{% endblock %}

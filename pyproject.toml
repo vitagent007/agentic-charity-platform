@@ -25,7 +25,8 @@ dependencies = [
 [project.optional-dependencies]
 postgres = ["psycopg[binary]>=3.2"]
 chain = ["web3>=7"]
-dev = ["pytest>=8", "web3>=7", "eth-tester[py-evm]>=0.12.0b1"]
+claude = ["anthropic>=2.25,<3"]
+dev = ["pytest>=8", "anthropic>=2.25,<3", "web3>=7", "eth-tester[py-evm]>=0.12.0b1"]
 
 [project.scripts]
 agentic-charity = "agentic_charity.cli:main"
